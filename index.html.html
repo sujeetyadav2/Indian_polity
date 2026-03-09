@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Indian Polity Quiz — MP Police SI/ASI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#0a0a0a;--bg2:#111111;--bg3:#1a1a1a;--bg4:#222222;
+  --gold:#C9A84C;--gold2:#A07830;--gold3:#F5E6A3;--gold4:#8B6914;
+  --text:#f5f0e8;--text2:#c8bfa8;--text3:#8a7d6a;
+  --correct:#27ae60;--correct2:#66bb6a;--wrong:#e53935;--wrong2:#ef5350;
+  --shadow:0 4px 24px rgba(0,0,0,0.6);
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;min-height:100vh;}
+h1,h2,h3{font-family:Georgia,serif;}
+
+/* SCROLL BAR */
+::-webkit-scrollbar{width:6px;}
+::-webkit-scrollbar-track{background:#111;}
+::-webkit-scrollbar-thumb{background:var(--gold2);border-radius:3px;}
+
+/* PROGRESS BAR */
+#scroll-progress{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),var(--gold3));width:0%;z-index:9999;transition:width 0.1s;box-shadow:0 0 8px var(--gold);}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#0a0a0a 0%,#1a1208 50%,#0a0a0a 100%);border-bottom:2px solid var(--gold2);padding:18px 20px;text-align:center;position:sticky;top:0;z-index:100;}
+header h1{font-size:1.4rem;color:var(--gold);letter-spacing:1px;}
+header p{font-size:0.8rem;color:var(--text3);margin-top:4px;}
+
+/* TOAST */
+#toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--bg4);border:1px solid var(--gold2);color:var(--gold3);padding:10px 22px;border-radius:25px;font-size:0.9rem;opacity:0;transition:all 0.3s;z-index:9999;pointer-events:none;white-space:nowrap;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+/* WELCOME SCREEN */
+#welcome{max-width:900px;margin:0 auto;padding:20px;}
+.welcome-title{text-align:center;padding:30px 20px;}
+.welcome-title h2{font-size:2rem;color:var(--gold);margin-bottom:8px;}
+.welcome-title p{color:var(--text2);font-size:0.95rem;}
+.stats-bar{display:flex;justify-content:center;gap:20px;flex-wrap:wrap;margin:16px 0 28px;}
+.stat-box{background:var(--bg3);border:1px solid var(--gold4);border-radius:10px;padding:12px 20px;text-align:center;}
+.stat-box .num{font-size:1.5rem;font-weight:bold;color:var(--gold);}
+.stat-box .lbl{font-size:0.75rem;color:var(--text3);}
+
+/* TOPIC GRID */
+.topics-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px;margin-bottom:30px;}
+.topic-card{background:var(--bg3);border:1px solid var(--gold4);border-radius:14px;padding:20px 16px;cursor:pointer;transition:all 0.25s;text-align:center;position:relative;overflow:hidden;}
+.topic-card::before{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:linear-gradient(90deg,transparent,rgba(201,168,76,0.08),transparent);transition:left 0.4s;}
+.topic-card:hover::before{left:100%;}
+.topic-card:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 8px 24px rgba(201,168,76,0.15);}
+.topic-card .icon{font-size:2rem;margin-bottom:8px;}
+.topic-card .name{font-size:0.9rem;font-weight:600;color:var(--text);margin-bottom:4px;}
+.topic-card .count{font-size:0.75rem;color:var(--text3);}
+.topic-card.all-card{border-color:var(--gold);background:linear-gradient(135deg,#1a1208,#111);}
+.topic-card.all-card .name{color:var(--gold);}
+
+/* QUIZ AREA */
+#quiz-area{max-width:760px;margin:0 auto;padding:16px;display:none;}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+#topic-title{font-size:0.95rem;color:var(--gold);font-weight:600;}
+.quiz-meta{display:flex;gap:10px;align-items:center;}
+#timer{font-size:1rem;font-weight:bold;color:var(--gold);min-width:55px;text-align:center;}
+#q-num{font-size:0.85rem;color:var(--text3);}
+
+/* PROGRESS */
+.progress-wrap{background:var(--bg3);border-radius:4px;height:6px;margin-bottom:16px;overflow:hidden;}
+#progress-bar{height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:4px;transition:width 0.4s;box-shadow:0 0 6px var(--gold);}
+
+/* SCORE ROW */
+.score-row{display:flex;gap:10px;margin-bottom:16px;}
+.sc{background:var(--bg3);border-radius:8px;padding:6px 12px;font-size:0.8rem;flex:1;text-align:center;}
+.sc .n{font-size:1.1rem;font-weight:bold;}
+.sc.c .n{color:var(--correct2);}
+.sc.w .n{color:var(--wrong2);}
+.sc.s .n{color:#FFA726;}
+
+/* QUESTION CARD */
+.q-card{background:var(--bg2);border:1px solid var(--gold4);border-radius:16px;padding:22px;margin-bottom:16px;}
+#q-text{font-size:1.05rem;line-height:1.6;color:var(--text);}
+
+/* OPTIONS */
+#options-container{display:grid;gap:10px;margin-bottom:14px;}
+.opt-btn{background:var(--bg3);border:1px solid #333;border-radius:10px;padding:12px 16px;color:var(--text);font-size:0.93rem;cursor:pointer;text-align:left;transition:all 0.2s;line-height:1.4;}
+.opt-btn:hover:not(:disabled){background:var(--bg4);border-color:var(--gold2);transform:translateX(4px);}
+.opt-btn.correct{background:rgba(39,174,96,0.2);border-color:var(--correct2);color:var(--correct2);}
+.opt-btn.wrong{background:rgba(229,57,53,0.2);border-color:var(--wrong2);color:var(--wrong2);}
+.opt-btn:disabled{cursor:default;}
+
+/* HINT & EXPLANATION */
+#hint-box{background:rgba(201,168,76,0.1);border:1px solid var(--gold4);border-radius:8px;padding:10px 14px;font-size:0.88rem;color:var(--gold3);margin-bottom:10px;display:none;}
+#explanation{background:rgba(39,174,96,0.08);border:1px solid rgba(39,174,96,0.3);border-radius:8px;padding:12px 14px;font-size:0.88rem;color:#a5d6a7;line-height:1.6;margin-bottom:12px;display:none;}
+
+/* ACTION BUTTONS */
+.action-row{display:flex;gap:8px;flex-wrap:wrap;}
+.btn{padding:10px 18px;border-radius:25px;border:none;cursor:pointer;font-size:0.88rem;font-weight:600;transition:all 0.2s;display:inline-flex;align-items:center;gap:5px;}
+#hint-btn{background:var(--bg3);border:1px solid var(--gold4);color:var(--gold);}
+#hint-btn:hover{background:var(--gold4);color:var(--gold3);}
+#skip-btn{background:var(--bg3);border:1px solid #444;color:var(--text2);}
+#skip-btn:hover{border-color:#666;}
+#bookmark-btn{background:var(--bg3);border:1px solid var(--gold4);color:var(--gold);}
+#quit-btn{background:var(--bg3);border:1px solid #c0392b;color:#ef5350;margin-left:auto;}
+#next-btn{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#000;font-weight:700;padding:11px 28px;border-radius:25px;border:none;cursor:pointer;font-size:0.95rem;display:none;position:relative;overflow:hidden;transition:all 0.2s;}
+#next-btn::after{content:'';position:absolute;top:-50%;left:-60%;width:40%;height:200%;background:rgba(255,255,255,0.15);transform:skewX(-20deg);animation:shine 2.5s infinite;}
+@keyframes shine{0%{left:-60%}100%{left:140%}}
+#next-btn:hover{transform:translateY(-2px);box-shadow:0 6px 20px rgba(201,168,76,0.4);}
+
+/* BOOKMARKS PANEL */
+#bk-section{background:var(--bg2);border:1px solid var(--gold4);border-radius:14px;padding:16px;margin-top:20px;}
+#bk-section h3{color:var(--gold);font-size:0.95rem;margin-bottom:10px;}
+.bk-item{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #222;font-size:0.83rem;color:var(--text2);gap:10px;}
+.bk-item button{background:none;border:1px solid #555;color:#888;border-radius:4px;padding:2px 7px;cursor:pointer;flex-shrink:0;}
+.bk-item button:hover{border-color:var(--wrong2);color:var(--wrong2);}
+#clear-bk-btn{background:none;border:1px solid #c0392b;color:#ef5350;border-radius:6px;padding:5px 12px;cursor:pointer;font-size:0.78rem;margin-top:8px;}
+
+/* RESULT SCREEN */
+#result-screen{max-width:600px;margin:40px auto;padding:20px;display:none;text-align:center;}
+.result-card{background:var(--bg2);border:2px solid var(--gold2);border-radius:20px;padding:36px 24px;}
+#result-emoji{font-size:4rem;display:block;margin-bottom:10px;}
+#result-pct{font-size:3rem;font-weight:bold;color:var(--gold);}
+#result-label{font-size:1.1rem;color:var(--text2);margin:8px 0 24px;}
+.result-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:24px;}
+.rs{background:var(--bg3);border-radius:10px;padding:14px;}
+.rs .n{font-size:1.6rem;font-weight:bold;color:var(--gold);}
+.rs .l{font-size:0.78rem;color:var(--text3);}
+.result-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;}
+.rbtn{padding:11px 24px;border-radius:25px;border:none;cursor:pointer;font-size:0.9rem;font-weight:600;transition:all 0.2s;}
+#retry-btn{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#000;}
+#home-btn{background:var(--bg3);border:1px solid var(--gold4);color:var(--gold);}
+#retry-btn:hover,#home-btn:hover{transform:translateY(-2px);}
+
+/* SCROLL TO TOP */
+#scroll-top{position:fixed;bottom:20px;right:20px;background:var(--gold2);color:#000;border:none;border-radius:50%;width:42px;height:42px;font-size:1.2rem;cursor:pointer;display:none;align-items:center;justify-content:center;z-index:999;box-shadow:var(--shadow);}
+#scroll-top:hover{background:var(--gold);}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.5}}
+
+@media(max-width:500px){
+  header h1{font-size:1.1rem;}
+  .topics-grid{grid-template-columns:repeat(2,1fr);}
+  .action-row{gap:6px;}
+  .btn{padding:9px 12px;font-size:0.82rem;}
+  #next-btn{padding:10px 20px;}
+}
+</style>
+</head>
+<body>
+<div id="scroll-progress"></div>
+<div id="toast"></div>
+
+<header>
+  <h1>🏛️ Indian Polity Quiz</h1>
+  <p>MP Police SI/ASI Exam Preparation</p>
+</header>
+
+<!-- WELCOME SCREEN -->
+<div id="welcome">
+  <div class="welcome-title">
+    <h2>⚖️ संविधान & राजव्यवस्था</h2>
+    <p>Topic चुनें और Quiz शुरू करें — 30 सेकंड प्रति प्रश्न</p>
+  </div>
+  <div class="stats-bar">
+    <div class="stat-box"><div class="num">350+</div><div class="lbl">प्रश्न</div></div>
+    <div class="stat-box"><div class="num">10</div><div class="lbl">Topics</div></div>
+    <div class="stat-box"><div class="num">30s</div><div class="lbl">Timer</div></div>
+    <div class="stat-box"><div class="num">Hindi</div><div class="lbl">Medium</div></div>
+  </div>
+  <div class="topics-grid">
+    <div class="topic-card all-card" onclick="startQuiz('all')">
+      <div class="icon">🌐</div>
+      <div class="name">सभी Topics</div>
+      <div class="count">350+ प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('constitution')">
+      <div class="icon">📜</div>
+      <div class="name">संविधान</div>
+      <div class="count">35 प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('fundamental')">
+      <div class="icon">🛡️</div>
+      <div class="name">मूल अधिकार</div>
+      <div class="count">35 प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('dpsp')">
+      <div class="icon">📋</div>
+      <div class="name">DPSP + मूल कर्तव्य</div>
+      <div class="count">35 प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('parliament')">
+      <div class="icon">🏛️</div>
+      <div class="name">संसद</div>
+      <div class="count">35 प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('president')">
+      <div class="icon">👑</div>
+      <div class="name">राष्ट्रपति</div>
+      <div class="count">30 प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('pm_cabinet')">
+      <div class="icon">🎯</div>
+      <div class="name">PM + मंत्रिमंडल</div>
+      <div class="count">25 प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('judiciary')">
+      <div class="icon">⚖️</div>
+      <div class="name">न्यायपालिका</div>
+      <div class="count">30 प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('state_gov')">
+      <div class="icon">🏢</div>
+      <div class="name">राज्य सरकार</div>
+      <div class="count">30 प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('elections')">
+      <div class="icon">🗳️</div>
+      <div class="name">चुनाव</div>
+      <div class="count">25 प्रश्न</div>
+    </div>
+    <div class="topic-card" onclick="startQuiz('amendment')">
+      <div class="icon">✏️</div>
+      <div class="name">संशोधन</div>
+      <div class="count">25 प्रश्न</div>
+    </div>
+  </div>
+
+  <!-- BOOKMARKS -->
+  <div id="bk-section">
+    <h3>🔖 Saved Bookmarks</h3>
+    <div id="bk-panel"><p style="color:#8a7d6a;text-align:center;">कोई bookmark नहीं</p></div>
+    <button id="clear-bk-btn" onclick="clearBK()">🗑️ सभी हटाएं</button>
+  </div>
+</div>
+
+<!-- QUIZ AREA -->
+<div id="quiz-area">
+  <div class="quiz-header">
+    <span id="topic-title"></span>
+    <div class="quiz-meta">
+      <span id="q-num">Q 1 / 35</span>
+      <span id="timer">⏱ 30s</span>
+    </div>
+  </div>
+  <div class="progress-wrap"><div id="progress-bar" style="width:0%"></div></div>
+  <div class="score-row">
+    <div class="sc c">✅ <span class="n" id="score-cor">0</span></div>
+    <div class="sc w">❌ <span class="n" id="score-wrg">0</span></div>
+    <div class="sc s">⏭️ <span class="n" id="score-skp">0</span></div>
+  </div>
+  <div class="q-card">
+    <p id="q-text"></p>
+  </div>
+  <div id="hint-box"></div>
+  <div id="options-container"></div>
+  <div id="explanation"></div>
+  <div class="action-row">
+    <button class="btn" id="hint-btn" onclick="showHint()">💡 Hint</button>
+    <button class="btn" id="skip-btn" onclick="skipQ()">⏭️ Skip</button>
+    <button class="btn" id="bookmark-btn" onclick="bookmarkQ()">🔖 Save</button>
+    <button class="btn" id="quit-btn" onclick="quitQ()">✕ Quit</button>
+    <button id="next-btn" onclick="nextQ()">Next ➜</button>
+  </div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-card">
+    <span id="result-emoji">🏆</span>
+    <div id="result-pct">0%</div>
+    <div id="result-label">शानदार!</div>
+    <div style="font-size:0.85rem;color:var(--text3);margin-bottom:16px;" id="res-topic"></div>
+    <div class="result-stats">
+      <div class="rs"><div class="n" id="res-cor" style="color:#66bb6a">0</div><div class="l">✅ सही</div></div>
+      <div class="rs"><div class="n" id="res-wrg" style="color:#ef5350">0</div><div class="l">❌ गलत</div></div>
+      <div class="rs"><div class="n" id="res-skp" style="color:#FFA726">0</div><div class="l">⏭️ Skip</div></div>
+      <div class="rs"><div class="n" id="res-total">0</div><div class="l">📊 कुल</div></div>
+    </div>
+    <div class="result-btns">
+      <button class="rbtn" id="retry-btn" onclick="retryQ()">🔄 फिर से</button>
+      <button class="rbtn" id="home-btn" onclick="closeR()">🏠 Home</button>
+    </div>
+  </div>
+</div>
+
+<button id="scroll-top" onclick="scrollTop()">↑</button>
+<script>
+var DB={
+constitution:[
+{q:"भारतीय संविधान कब लागू हुआ?",opts:["15 अगस्त 1947","26 नवंबर 1949","26 जनवरी 1950","2 अक्टूबर 1950"],ans:2,exp:"भारतीय संविधान 26 जनवरी 1950 को लागू हुआ। इसीलिए 26 जनवरी को गणतंत्र दिवस मनाया जाता है। 26 नवंबर 1949 को संविधान सभा ने इसे अपनाया था।",hint:"26 जनवरी 1950"},
+{q:"संविधान सभा के अध्यक्ष कौन थे?",opts:["जवाहरलाल नेहरू","डॉ. राजेंद्र प्रसाद","डॉ. अंबेडकर","सरदार पटेल"],ans:1,exp:"डॉ. राजेंद्र प्रसाद संविधान सभा के स्थायी अध्यक्ष थे। डॉ. सच्चिदानंद सिन्हा अस्थायी अध्यक्ष थे।",hint:"डॉ. राजेंद्र प्रसाद"},
+{q:"संविधान की प्रारूप समिति के अध्यक्ष कौन थे?",opts:["जवाहरलाल नेहरू","सरदार पटेल","डॉ. अंबेडकर","के.एम. मुंशी"],ans:2,exp:"डॉ. भीमराव अंबेडकर संविधान की प्रारूप समिति के अध्यक्ष थे। उन्हें 'भारतीय संविधान का पिता' कहा जाता है।",hint:"डॉ. अंबेडकर"},
+{q:"मूल संविधान में कितने अनुच्छेद थे?",opts:["395","396","397","398"],ans:0,exp:"मूल संविधान में 395 अनुच्छेद, 22 भाग और 8 अनुसूचियाँ थीं। वर्तमान में 448 अनुच्छेद, 25 भाग और 12 अनुसूचियाँ हैं।",hint:"395"},
+{q:"संविधान सभा ने संविधान को कब अपनाया?",opts:["15 अगस्त 1947","26 नवंबर 1949","26 जनवरी 1950","14 अगस्त 1947"],ans:1,exp:"संविधान सभा ने 26 नवंबर 1949 को संविधान को अपनाया। इसीलिए 26 नवंबर को 'संविधान दिवस' मनाया जाता है।",hint:"26 नवंबर 1949"},
+{q:"भारतीय संविधान में कितनी अनुसूचियाँ हैं?",opts:["10","11","12","13"],ans:2,exp:"वर्तमान में भारतीय संविधान में 12 अनुसूचियाँ हैं। मूल संविधान में 8 अनुसूचियाँ थीं।",hint:"12"},
+{q:"भारत का संविधान किस देश के संविधान से सर्वाधिक प्रभावित है?",opts:["अमेरिका","ब्रिटेन","आयरलैंड","कनाडा"],ans:1,exp:"भारतीय संविधान सर्वाधिक ब्रिटिश संविधान से प्रभावित है। संसदीय प्रणाली, एकल नागरिकता, विधि का शासन ब्रिटेन से लिए गए।",hint:"ब्रिटेन"},
+{q:"'मूल ढांचे का सिद्धांत' किस केस में दिया गया?",opts:["गोलकनाथ केस","केशवानंद भारती केस","मिनर्वा मिल्स केस","शंकरी प्रसाद केस"],ans:1,exp:"1973 के केशवानंद भारती केस में सुप्रीम कोर्ट ने 'मूल ढांचे का सिद्धांत' दिया। संसद संविधान के मूल ढांचे को नहीं बदल सकती।",hint:"केशवानंद भारती केस"},
+{q:"संविधान के किस भाग में मूल अधिकार हैं?",opts:["भाग II","भाग III","भाग IV","भाग V"],ans:1,exp:"मूल अधिकार संविधान के भाग III (अनुच्छेद 12-35) में हैं।",hint:"भाग III"},
+{q:"DPSP संविधान के किस भाग में हैं?",opts:["भाग III","भाग IV","भाग IVA","भाग V"],ans:1,exp:"नीति निदेशक तत्व (DPSP) संविधान के भाग IV (अनुच्छेद 36-51) में हैं। ये आयरलैंड के संविधान से लिए गए हैं।",hint:"भाग IV"},
+{q:"'राज्य के नीति निदेशक तत्व' किस देश के संविधान से लिए गए?",opts:["अमेरिका","ब्रिटेन","आयरलैंड","ऑस्ट्रेलिया"],ans:2,exp:"DPSP आयरलैंड के संविधान से लिए गए हैं। ये न्यायालय में प्रवर्तनीय नहीं हैं।",hint:"आयरलैंड"},
+{q:"'संघ सूची', 'राज्य सूची' और 'समवर्ती सूची' किस अनुसूची में हैं?",opts:["5वीं","6वीं","7वीं","8वीं"],ans:2,exp:"7वीं अनुसूची में तीन सूचियाँ हैं: संघ सूची (100 विषय), राज्य सूची (61 विषय) और समवर्ती सूची (52 विषय)।",hint:"7वीं"},
+{q:"भारतीय संविधान की 8वीं अनुसूची में कितनी भाषाएं हैं?",opts:["18","20","22","24"],ans:2,exp:"8वीं अनुसूची में 22 भाषाएं हैं। मूल में 14 थीं।",hint:"22"},
+{q:"संविधान में 'धर्मनिरपेक्ष' शब्द किस संशोधन से जोड़ा गया?",opts:["40वाँ","42वाँ","44वाँ","46वाँ"],ans:1,exp:"42वें संशोधन (1976) द्वारा प्रस्तावना में 'समाजवादी' और 'धर्मनिरपेक्ष' शब्द जोड़े गए।",hint:"42वाँ"},
+{q:"संविधान सभा में कुल कितने सदस्य थे?",opts:["289","299","309","319"],ans:1,exp:"संविधान सभा में कुल 299 सदस्य थे। 284 सदस्यों ने 26 नवंबर 1949 को संविधान पर हस्ताक्षर किए।",hint:"299"},
+{q:"'उद्देश्य प्रस्ताव' किसने प्रस्तुत किया?",opts:["डॉ. अंबेडकर","जवाहरलाल नेहरू","सरदार पटेल","राजेंद्र प्रसाद"],ans:1,exp:"जवाहरलाल नेहरू ने 13 दिसंबर 1946 को संविधान सभा में 'उद्देश्य प्रस्ताव' प्रस्तुत किया। यही बाद में प्रस्तावना बनी।",hint:"जवाहरलाल नेहरू"},
+{q:"संविधान की 10वीं अनुसूची किससे संबंधित है?",opts:["पंचायती राज","दल-बदल विरोधी कानून","भाषाएं","जनजाति क्षेत्र"],ans:1,exp:"10वीं अनुसूची दल-बदल विरोधी कानून से संबंधित है। इसे 52वें संशोधन (1985) द्वारा जोड़ा गया।",hint:"दल-बदल विरोधी कानून"},
+{q:"11वीं अनुसूची किससे संबंधित है?",opts:["नगर पालिका","पंचायती राज","भाषाएं","जनजाति"],ans:1,exp:"11वीं अनुसूची पंचायती राज से संबंधित है। इसे 73वें संशोधन (1992) द्वारा जोड़ा गया।",hint:"पंचायती राज"},
+{q:"12वीं अनुसूची किससे संबंधित है?",opts:["पंचायती राज","नगर पालिका","भाषाएं","चुनाव"],ans:1,exp:"12वीं अनुसूची नगर पालिकाओं से संबंधित है। इसे 74वें संशोधन (1992) द्वारा जोड़ा गया।",hint:"नगर पालिका"},
+{q:"'मौलिक कर्तव्य' किस देश के संविधान से लिए गए?",opts:["अमेरिका","सोवियत संघ (रूस)","जापान","फ्रांस"],ans:1,exp:"मौलिक कर्तव्य सोवियत संघ (USSR) के संविधान से प्रेरित हैं। इन्हें 42वें संशोधन (1976) द्वारा जोड़ा गया।",hint:"सोवियत संघ"},
+{q:"'समान नागरिक संहिता' किस अनुच्छेद में है?",opts:["अनुच्छेद 40","अनुच्छेद 44","अनुच्छेद 48","अनुच्छेद 51"],ans:1,exp:"अनुच्छेद 44 में समान नागरिक संहिता का उल्लेख DPSP के रूप में है।",hint:"अनुच्छेद 44"},
+{q:"भारतीय संविधान में 'आपातकाल' का प्रावधान किस देश से लिया गया?",opts:["अमेरिका","जर्मनी","ब्रिटेन","कनाडा"],ans:1,exp:"आपातकाल का प्रावधान जर्मनी के वाइमर संविधान से लिया गया है।",hint:"जर्मनी"},
+{q:"'न्यायिक समीक्षा' किस देश से ली गई?",opts:["ब्रिटेन","कनाडा","अमेरिका","फ्रांस"],ans:2,exp:"न्यायिक समीक्षा अमेरिका के संविधान से ली गई है।",hint:"अमेरिका"},
+{q:"संविधान सभा की पहली बैठक कब हुई?",opts:["9 दिसंबर 1946","11 दिसंबर 1946","13 दिसंबर 1946","16 दिसंबर 1946"],ans:0,exp:"संविधान सभा की पहली बैठक 9 दिसंबर 1946 को हुई।",hint:"9 दिसंबर 1946"},
+{q:"'समवर्ती सूची' की अवधारणा किस देश से ली गई?",opts:["कनाडा","अमेरिका","ऑस्ट्रेलिया","आयरलैंड"],ans:2,exp:"समवर्ती सूची ऑस्ट्रेलिया के संविधान से ली गई है।",hint:"ऑस्ट्रेलिया"},
+{q:"भारत में 'संघवाद' किस देश से लिया गया?",opts:["अमेरिका","कनाडा","ऑस्ट्रेलिया","स्विट्जरलैंड"],ans:1,exp:"भारत का संघीय ढांचा कनाडा से लिया गया है।",hint:"कनाडा"}
+],
+fundamental:[
+{q:"वर्तमान में कितने मूल अधिकार हैं?",opts:["5","6","7","8"],ans:1,exp:"वर्तमान में 6 मूल अधिकार हैं: समता, स्वतंत्रता, शोषण विरोध, धार्मिक स्वतंत्रता, सांस्कृतिक-शैक्षिक, संवैधानिक उपचार।",hint:"6"},
+{q:"'संवैधानिक उपचारों का अधिकार' किस अनुच्छेद में है?",opts:["अनुच्छेद 19","अनुच्छेद 21","अनुच्छेद 32","अनुच्छेद 44"],ans:2,exp:"अनुच्छेद 32 में संवैधानिक उपचारों का अधिकार है। डॉ. अंबेडकर ने इसे 'संविधान की आत्मा और हृदय' कहा।",hint:"अनुच्छेद 32"},
+{q:"'जीवन और व्यक्तिगत स्वतंत्रता का अधिकार' किस अनुच्छेद में है?",opts:["अनुच्छेद 19","अनुच्छेद 20","अनुच्छेद 21","अनुच्छेद 22"],ans:2,exp:"अनुच्छेद 21 में जीवन और व्यक्तिगत स्वतंत्रता का अधिकार है।",hint:"अनुच्छेद 21"},
+{q:"'शिक्षा का अधिकार' किस अनुच्छेद में जोड़ा गया?",opts:["अनुच्छेद 21","अनुच्छेद 21A","अनुच्छेद 22","अनुच्छेद 24"],ans:1,exp:"अनुच्छेद 21A 86वें संशोधन (2002) द्वारा जोड़ा गया। 6-14 वर्ष के बच्चों को निःशुल्क शिक्षा का अधिकार है।",hint:"अनुच्छेद 21A"},
+{q:"'अस्पृश्यता उन्मूलन' किस अनुच्छेद में है?",opts:["अनुच्छेद 14","अनुच्छेद 15","अनुच्छेद 17","अनुच्छेद 18"],ans:2,exp:"अनुच्छेद 17 में अस्पृश्यता का उन्मूलन किया गया है। यह आपातकाल में भी निलंबित नहीं होता।",hint:"अनुच्छेद 17"},
+{q:"'समता का अधिकार' किन अनुच्छेदों में है?",opts:["अनुच्छेद 12-18","अनुच्छेद 14-18","अनुच्छेद 19-22","अनुच्छेद 23-24"],ans:1,exp:"समता का अधिकार अनुच्छेद 14-18 में है।",hint:"अनुच्छेद 14-18"},
+{q:"'बंधुआ मजदूरी' और 'बाल श्रम' के विरुद्ध अधिकार किस अनुच्छेद में है?",opts:["अनुच्छेद 19","अनुच्छेद 23-24","अनुच्छेद 25-28","अनुच्छेद 29-30"],ans:1,exp:"शोषण के विरुद्ध अधिकार अनुच्छेद 23-24 में है।",hint:"अनुच्छेद 23-24"},
+{q:"'धार्मिक स्वतंत्रता का अधिकार' किन अनुच्छेदों में है?",opts:["अनुच्छेद 19-22","अनुच्छेद 23-24","अनुच्छेद 25-28","अनुच्छेद 29-30"],ans:2,exp:"धार्मिक स्वतंत्रता का अधिकार अनुच्छेद 25-28 में है।",hint:"अनुच्छेद 25-28"},
+{q:"'हेबियस कॉर्पस' का शाब्दिक अर्थ क्या है?",opts:["आदेश देना","व्यक्ति को प्रस्तुत करो","निषेध करना","किस अधिकार से"],ans:1,exp:"हेबियस कॉर्पस का शाब्दिक अर्थ है 'व्यक्ति को प्रस्तुत करो'।",hint:"व्यक्ति को प्रस्तुत करो"},
+{q:"'मैंडेमस' रिट का अर्थ क्या है?",opts:["व्यक्ति को प्रस्तुत करो","हम आदेश देते हैं","किस अधिकार से","निषेध करना"],ans:1,exp:"मैंडेमस का अर्थ है 'हम आदेश देते हैं'। यह सार्वजनिक पदाधिकारियों को कर्तव्य पालन के लिए जारी होती है।",hint:"हम आदेश देते हैं"},
+{q:"अनुच्छेद 32 के तहत कितने प्रकार की रिट जारी हो सकती हैं?",opts:["3","4","5","6"],ans:2,exp:"5 प्रकार की रिट: हेबियस कॉर्पस, मैंडेमस, प्रोहिबिशन, कवो-वारंटो और सर्शियोरेरी।",hint:"5"},
+{q:"'संपत्ति का अधिकार' कब हटाया गया?",opts:["42वें संशोधन","44वें संशोधन","46वें संशोधन","52वें संशोधन"],ans:1,exp:"44वें संशोधन (1978) द्वारा संपत्ति का मूल अधिकार हटाकर अनुच्छेद 300A में रखा गया।",hint:"44वें संशोधन"},
+{q:"कौन से अधिकार केवल नागरिकों को मिलते हैं?",opts:["अनुच्छेद 14","अनुच्छेद 19","अनुच्छेद 21","अनुच्छेद 32"],ans:1,exp:"अनुच्छेद 19 (6 स्वतंत्रताएं) केवल नागरिकों को मिलती हैं।",hint:"अनुच्छेद 19"},
+{q:"'दोहरे दंड से संरक्षण' किस अनुच्छेद में है?",opts:["अनुच्छेद 19","अनुच्छेद 20","अनुच्छेद 21","अनुच्छेद 22"],ans:1,exp:"अनुच्छेद 20 में दोहरे दंड से संरक्षण (Double Jeopardy) का प्रावधान है।",hint:"अनुच्छेद 20"},
+{q:"'मनमानी गिरफ्तारी से संरक्षण' किस अनुच्छेद में है?",opts:["अनुच्छेद 19","अनुच्छेद 21","अनुच्छेद 22","अनुच्छेद 23"],ans:2,exp:"अनुच्छेद 22 में मनमानी गिरफ्तारी से संरक्षण है। 24 घंटे में मजिस्ट्रेट के सामने पेश करना अनिवार्य है।",hint:"अनुच्छेद 22"},
+{q:"'उपाधियों का उन्मूलन' किस अनुच्छेद में है?",opts:["अनुच्छेद 15","अनुच्छेद 16","अनुच्छेद 17","अनुच्छेद 18"],ans:3,exp:"अनुच्छेद 18 में उपाधियों का उन्मूलन है। 'भारत रत्न' जैसे पुरस्कार उपाधि नहीं हैं।",hint:"अनुच्छेद 18"},
+{q:"'सांस्कृतिक और शैक्षिक अधिकार' किन अनुच्छेदों में हैं?",opts:["अनुच्छेद 25-28","अनुच्छेद 29-30","अनुच्छेद 31-35","अनुच्छेद 32-35"],ans:1,exp:"सांस्कृतिक और शैक्षिक अधिकार अनुच्छेद 29-30 में हैं।",hint:"अनुच्छेद 29-30"},
+{q:"मूल अधिकार किस देश के संविधान से लिए गए?",opts:["ब्रिटेन","अमेरिका","आयरलैंड","फ्रांस"],ans:1,exp:"मूल अधिकार अमेरिका के 'Bill of Rights' से लिए गए हैं।",hint:"अमेरिका"},
+{q:"'प्रेस की स्वतंत्रता' कौन सा अनुच्छेद देता है?",opts:["अनुच्छेद 18","अनुच्छेद 19(1)(a)","अनुच्छेद 21","अनुच्छेद 25"],ans:1,exp:"प्रेस की स्वतंत्रता अनुच्छेद 19(1)(a) में निहित है जो 'भाषण और अभिव्यक्ति की स्वतंत्रता' देता है।",hint:"अनुच्छेद 19(1)(a)"},
+{q:"कौन सा मूल अधिकार आपातकाल में भी नहीं छीना जा सकता?",opts:["अनुच्छेद 19","अनुच्छेद 21","अनुच्छेद 17 और 20","अनुच्छेद 14"],ans:2,exp:"अनुच्छेद 17 (अस्पृश्यता) और अनुच्छेद 20 आपातकाल में भी निलंबित नहीं होते।",hint:"अनुच्छेद 17 और 20"}
+],
+dpsp:[
+{q:"DPSP किस देश के संविधान से प्रेरित हैं?",opts:["अमेरिका","ब्रिटेन","आयरलैंड","कनाडा"],ans:2,exp:"DPSP आयरलैंड के संविधान से प्रेरित हैं। ये न्यायालय द्वारा प्रवर्तनीय नहीं हैं।",hint:"आयरलैंड"},
+{q:"'ग्राम पंचायत की स्थापना' किस अनुच्छेद में है?",opts:["अनुच्छेद 38","अनुच्छेद 40","अनुच्छेद 43","अनुच्छेद 45"],ans:1,exp:"अनुच्छेद 40 में ग्राम पंचायतों की स्थापना का DPSP है।",hint:"अनुच्छेद 40"},
+{q:"'मूल कर्तव्य' किस संशोधन द्वारा जोड़े गए?",opts:["40वें","42वें","44वें","52वें"],ans:1,exp:"मूल कर्तव्य 42वें संशोधन (1976) द्वारा स्वर्ण सिंह समिति की सिफारिश पर जोड़े गए।",hint:"42वें संशोधन"},
+{q:"मूल कर्तव्य कितने हैं?",opts:["10","11","12","13"],ans:1,exp:"वर्तमान में 11 मूल कर्तव्य हैं। 11वाँ कर्तव्य 86वें संशोधन (2002) द्वारा जोड़ा गया।",hint:"11"},
+{q:"'समान नागरिक संहिता' किस अनुच्छेद में है?",opts:["अनुच्छेद 40","अनुच्छेद 44","अनुच्छेद 45","अनुच्छेद 48"],ans:1,exp:"अनुच्छेद 44 में समान नागरिक संहिता (Uniform Civil Code) का DPSP है।",hint:"अनुच्छेद 44"},
+{q:"'लोक कल्याणकारी राज्य' की स्थापना किस अनुच्छेद में है?",opts:["अनुच्छेद 36","अनुच्छेद 38","अनुच्छेद 40","अनुच्छेद 44"],ans:1,exp:"अनुच्छेद 38 में राज्य को लोक कल्याणकारी राज्य की स्थापना का निर्देश है।",hint:"अनुच्छेद 38"},
+{q:"'गाय और बछड़ों की हत्या पर रोक' किस अनुच्छेद में है?",opts:["अनुच्छेद 44","अनुच्छेद 47","अनुच्छेद 48","अनुच्छेद 51"],ans:2,exp:"अनुच्छेद 48 में गाय, बछड़ों के वध पर रोक का DPSP है।",hint:"अनुच्छेद 48"},
+{q:"'पर्यावरण संरक्षण' किस अनुच्छेद में DPSP है?",opts:["अनुच्छेद 47","अनुच्छेद 48A","अनुच्छेद 49","अनुच्छेद 51"],ans:1,exp:"अनुच्छेद 48A (42वें संशोधन 1976 द्वारा जोड़ा गया) में पर्यावरण संरक्षण का DPSP है।",hint:"अनुच्छेद 48A"},
+{q:"मूल कर्तव्य किस देश से प्रेरित हैं?",opts:["अमेरिका","ब्रिटेन","सोवियत संघ","जापान"],ans:2,exp:"मूल कर्तव्य सोवियत संघ (USSR) के संविधान से प्रेरित हैं।",hint:"सोवियत संघ"},
+{q:"'मद्यनिषेध' किस अनुच्छेद में है?",opts:["अनुच्छेद 44","अनुच्छेद 46","अनुच्छेद 47","अनुच्छेद 48"],ans:2,exp:"अनुच्छेद 47 में नशीले पेय पर रोक लगाने का राज्य का कर्तव्य DPSP के रूप में है।",hint:"अनुच्छेद 47"},
+{q:"'न्यायपालिका को कार्यपालिका से अलग करना' किस अनुच्छेद में है?",opts:["अनुच्छेद 44","अनुच्छेद 48","अनुच्छेद 50","अनुच्छेद 51"],ans:2,exp:"अनुच्छेद 50 में न्यायपालिका को कार्यपालिका से अलग करने का DPSP है।",hint:"अनुच्छेद 50"},
+{q:"'अंतर्राष्ट्रीय शांति को बढ़ावा' किस अनुच्छेद में है?",opts:["अनुच्छेद 48A","अनुच्छेद 49","अनुच्छेद 51","अनुच्छेद 52"],ans:2,exp:"अनुच्छेद 51 में अंतर्राष्ट्रीय शांति और सुरक्षा का DPSP है।",hint:"अनुच्छेद 51"},
+{q:"'SC/ST के शैक्षिक और आर्थिक हित' किस अनुच्छेद में है?",opts:["अनुच्छेद 44","अनुच्छेद 45","अनुच्छेद 46","अनुच्छेद 47"],ans:2,exp:"अनुच्छेद 46 में SC/ST और कमजोर वर्गों के हितों की रक्षा का DPSP है।",hint:"अनुच्छेद 46"},
+{q:"'काम का अधिकार' किस अनुच्छेद में DPSP है?",opts:["अनुच्छेद 38","अनुच्छेद 39","अनुच्छेद 41","अनुच्छेद 43"],ans:2,exp:"अनुच्छेद 41 में काम का अधिकार और सार्वजनिक सहायता का DPSP है।",hint:"अनुच्छेद 41"},
+{q:"'समान काम के लिए समान वेतन' किस अनुच्छेद में है?",opts:["अनुच्छेद 16","अनुच्छेद 39(d)","अनुच्छेद 41","अनुच्छेद 43"],ans:1,exp:"अनुच्छेद 39(d) में समान काम के लिए समान वेतन का DPSP है।",hint:"अनुच्छेद 39(d)"},
+{q:"'संविधान, राष्ट्रीय ध्वज और राष्ट्रगान का सम्मान' किस मूल कर्तव्य में है?",opts:["51A(a)","51A(b)","51A(c)","51A(d)"],ans:0,exp:"अनुच्छेद 51A(a) में संविधान, राष्ट्रीय ध्वज और राष्ट्रगान का सम्मान मूल कर्तव्य है।",hint:"51A(a)"},
+{q:"DPSP को किस नाम से भी जाना जाता है?",opts:["Negative Rights","Justiciable Rights","Non-Justiciable Rights","Positive Rights"],ans:2,exp:"DPSP को 'Non-Justiciable Rights' कहते हैं क्योंकि इनके लिए न्यायालय नहीं जाया जा सकता।",hint:"Non-Justiciable Rights"},
+{q:"स्वर्ण सिंह समिति का गठन क्यों किया गया था?",opts:["संविधान संशोधन","मूल कर्तव्यों की सिफारिश","DPSP समीक्षा","चुनाव सुधार"],ans:1,exp:"1976 में इंदिरा गांधी ने स्वर्ण सिंह समिति बनाई जिसने मूल कर्तव्यों को संविधान में जोड़ने की सिफारिश की।",hint:"मूल कर्तव्यों की सिफारिश"},
+{q:"'वैज्ञानिक दृष्टिकोण विकसित करना' कौन सा मूल कर्तव्य है?",opts:["51A(e)","51A(f)","51A(h)","51A(i)"],ans:2,exp:"अनुच्छेद 51A(h) में वैज्ञानिक दृष्टिकोण और जिज्ञासा की भावना विकसित करना मूल कर्तव्य है।",hint:"51A(h)"},
+{q:"'राष्ट्रीय एकता और अखंडता की रक्षा' कौन सा मूल कर्तव्य है?",opts:["51A(b)","51A(c)","51A(e)","51A(i)"],ans:1,exp:"अनुच्छेद 51A(c) में भारत की संप्रभुता, एकता और अखंडता की रक्षा मूल कर्तव्य है।",hint:"51A(c)"}
+],
+parliament:[
+{q:"लोकसभा का कार्यकाल कितना होता है?",opts:["4 वर्ष","5 वर्ष","6 वर्ष","3 वर्ष"],ans:1,exp:"लोकसभा का सामान्य कार्यकाल 5 वर्ष है। आपातकाल में इसे 1 वर्ष बढ़ाया जा सकता है।",hint:"5 वर्ष"},
+{q:"राज्यसभा का सभापति कौन होता है?",opts:["राष्ट्रपति","उपराष्ट्रपति","प्रधानमंत्री","लोकसभा अध्यक्ष"],ans:1,exp:"उपराष्ट्रपति राज्यसभा का पदेन सभापति होता है।",hint:"उपराष्ट्रपति"},
+{q:"लोकसभा सदस्य बनने के लिए न्यूनतम आयु क्या है?",opts:["21 वर्ष","25 वर्ष","30 वर्ष","35 वर्ष"],ans:1,exp:"लोकसभा सदस्य बनने के लिए न्यूनतम आयु 25 वर्ष है।",hint:"25 वर्ष"},
+{q:"राज्यसभा सदस्य बनने के लिए न्यूनतम आयु क्या है?",opts:["21 वर्ष","25 वर्ष","30 वर्ष","35 वर्ष"],ans:2,exp:"राज्यसभा सदस्यता के लिए न्यूनतम आयु 30 वर्ष है।",hint:"30 वर्ष"},
+{q:"'धन विधेयक' किस सदन में पेश होता है?",opts:["राज्यसभा","लोकसभा","किसी भी सदन में","संयुक्त बैठक में"],ans:1,exp:"धन विधेयक केवल लोकसभा में पेश हो सकता है।",hint:"लोकसभा"},
+{q:"'संयुक्त बैठक' की अध्यक्षता कौन करता है?",opts:["राष्ट्रपति","उपराष्ट्रपति","लोकसभा अध्यक्ष","प्रधानमंत्री"],ans:2,exp:"दोनों सदनों की संयुक्त बैठक की अध्यक्षता लोकसभा अध्यक्ष करते हैं।",hint:"लोकसभा अध्यक्ष"},
+{q:"राज्यसभा का कार्यकाल कितना होता है?",opts:["4 वर्ष","5 वर्ष","6 वर्ष","स्थायी"],ans:3,exp:"राज्यसभा एक स्थायी सदन है जो कभी भंग नहीं होता। प्रत्येक सदस्य का कार्यकाल 6 वर्ष है।",hint:"स्थायी"},
+{q:"'राज्यसभा' का दूसरा नाम क्या है?",opts:["निम्न सदन","उच्च सदन","Council of States","House of People"],ans:2,exp:"राज्यसभा को 'Council of States' भी कहते हैं।",hint:"Council of States"},
+{q:"'अविश्वास प्रस्ताव' किस सदन में पेश होता है?",opts:["राज्यसभा","लोकसभा","किसी भी सदन में","संयुक्त बैठक में"],ans:1,exp:"अविश्वास प्रस्ताव केवल लोकसभा में पेश होता है।",hint:"लोकसभा"},
+{q:"संसद में 'गणपूर्ति' (Quorum) कितनी होती है?",opts:["1/5","1/10","1/3","1/4"],ans:1,exp:"संसद के प्रत्येक सदन में कार्यवाही के लिए गणपूर्ति कुल सदस्यों का 1/10 होती है।",hint:"1/10"},
+{q:"'प्रश्नकाल' कितने समय का होता है?",opts:["30 मिनट","1 घंटा","2 घंटे","3 घंटे"],ans:1,exp:"प्रश्नकाल संसद के प्रत्येक सत्र में पहले 1 घंटे का होता है।",hint:"1 घंटा"},
+{q:"'शून्यकाल' क्या है?",opts:["बिना एजेंडा का समय","प्रश्नकाल के बाद का समय","विशेष चर्चा","मतदान का समय"],ans:1,exp:"शून्यकाल प्रश्नकाल के तुरंत बाद होता है। बिना पूर्व सूचना के तात्कालिक मामले उठाए जाते हैं।",hint:"प्रश्नकाल के बाद का समय"},
+{q:"'राज्यसभा में' राष्ट्रपति कितने सदस्य मनोनीत करते हैं?",opts:["10","12","14","16"],ans:1,exp:"राष्ट्रपति राज्यसभा में 12 सदस्य मनोनीत करते हैं।",hint:"12"},
+{q:"'संसद का सत्रावसान' कौन करता है?",opts:["लोकसभा अध्यक्ष","राज्यसभा सभापति","राष्ट्रपति","प्रधानमंत्री"],ans:2,exp:"संसद का सत्रावसान राष्ट्रपति करते हैं।",hint:"राष्ट्रपति"},
+{q:"'राज्यसभा को भंग' कौन करता है?",opts:["राष्ट्रपति","उपराष्ट्रपति","प्रधानमंत्री","कोई नहीं"],ans:3,exp:"राज्यसभा एक स्थायी सदन है — इसे कभी भंग नहीं किया जा सकता।",hint:"कोई नहीं"},
+{q:"संसद के कितने सत्र होते हैं?",opts:["2","3","4","5"],ans:1,exp:"संसद के वर्ष में 3 सत्र होते हैं: बजट, मानसून और शीतकालीन सत्र।",hint:"3"},
+{q:"लोकसभा का प्रथम अध्यक्ष कौन था?",opts:["नेहरू","जी.वी. मावलंकर","हुकुम सिंह","एन. संजीव रेड्डी"],ans:1,exp:"जी.वी. मावलंकर लोकसभा के प्रथम अध्यक्ष थे (1952-1956)।",hint:"जी.वी. मावलंकर"},
+{q:"'बजट' को संवैधानिक भाषा में क्या कहते हैं?",opts:["वार्षिक वित्तीय विवरण","वित्त विधेयक","धन विधेयक","लेखानुदान"],ans:0,exp:"बजट को संवैधानिक भाषा में 'वार्षिक वित्तीय विवरण' (अनुच्छेद 112) कहते हैं।",hint:"वार्षिक वित्तीय विवरण"},
+{q:"'संसदीय विशेषाधिकार' किस अनुच्छेद में है?",opts:["अनुच्छेद 100","अनुच्छेद 105","अनुच्छेद 110","अनुच्छेद 112"],ans:1,exp:"अनुच्छेद 105 में संसद सदस्यों के विशेषाधिकार हैं।",hint:"अनुच्छेद 105"},
+{q:"'राज्यसभा' का गठन कब हुआ?",opts:["26 जनवरी 1950","3 अप्रैल 1952","1 जनवरी 1950","15 अगस्त 1947"],ans:1,exp:"राज्यसभा का प्रथम गठन 3 अप्रैल 1952 को हुआ।",hint:"3 अप्रैल 1952"},
+{q:"संसद के 'संयुक्त सत्र' का प्रावधान किस अनुच्छेद में है?",opts:["अनुच्छेद 105","अनुच्छेद 108","अनुच्छेद 110","अनुच्छेद 112"],ans:1,exp:"अनुच्छेद 108 में दोनों सदनों की संयुक्त बैठक का प्रावधान है।",hint:"अनुच्छेद 108"}
+],
+president:[
+{q:"राष्ट्रपति बनने के लिए न्यूनतम आयु क्या है?",opts:["25 वर्ष","30 वर्ष","35 वर्ष","40 वर्ष"],ans:2,exp:"राष्ट्रपति बनने के लिए न्यूनतम आयु 35 वर्ष है।",hint:"35 वर्ष"},
+{q:"राष्ट्रपति का कार्यकाल कितना होता है?",opts:["4 वर्ष","5 वर्ष","6 वर्ष","आजीवन"],ans:1,exp:"राष्ट्रपति का कार्यकाल 5 वर्ष होता है।",hint:"5 वर्ष"},
+{q:"'राष्ट्रीय आपातकाल' किस अनुच्छेद में है?",opts:["अनुच्छेद 352","अनुच्छेद 356","अनुच्छेद 360","अनुच्छेद 370"],ans:0,exp:"अनुच्छेद 352 में राष्ट्रीय आपातकाल का प्रावधान है।",hint:"अनुच्छेद 352"},
+{q:"'राष्ट्रपति शासन' किस अनुच्छेद के तहत लगाया जाता है?",opts:["अनुच्छेद 352","अनुच्छेद 356","अनुच्छेद 360","अनुच्छेद 365"],ans:1,exp:"अनुच्छेद 356 के तहत राज्य में राष्ट्रपति शासन लगाया जाता है।",hint:"अनुच्छेद 356"},
+{q:"'वित्तीय आपातकाल' किस अनुच्छेद में है?",opts:["अनुच्छेद 352","अनुच्छेद 356","अनुच्छेद 360","अनुच्छेद 365"],ans:2,exp:"अनुच्छेद 360 में वित्तीय आपातकाल का प्रावधान है।",hint:"अनुच्छेद 360"},
+{q:"राष्ट्रपति की 'क्षमादान शक्ति' किस अनुच्छेद में है?",opts:["अनुच्छेद 70","अनुच्छेद 72","अनुच्छेद 74","अनुच्छेद 76"],ans:1,exp:"अनुच्छेद 72 में राष्ट्रपति की क्षमादान शक्ति है।",hint:"अनुच्छेद 72"},
+{q:"भारत के प्रथम राष्ट्रपति कौन थे?",opts:["जवाहरलाल नेहरू","सरदार पटेल","डॉ. राजेंद्र प्रसाद","डॉ. अंबेडकर"],ans:2,exp:"डॉ. राजेंद्र प्रसाद भारत के प्रथम राष्ट्रपति थे (1950-1962)।",hint:"डॉ. राजेंद्र प्रसाद"},
+{q:"भारत की प्रथम महिला राष्ट्रपति कौन थीं?",opts:["इंदिरा गांधी","प्रतिभा पाटिल","सोनिया गांधी","मीरा कुमार"],ans:1,exp:"प्रतिभा पाटिल (2007-2012) भारत की प्रथम महिला राष्ट्रपति थीं।",hint:"प्रतिभा पाटिल"},
+{q:"राष्ट्रपति की 'अध्यादेश शक्ति' किस अनुच्छेद में है?",opts:["अनुच्छेद 121","अनुच्छेद 123","अनुच्छेद 125","अनुच्छेद 127"],ans:1,exp:"अनुच्छेद 123 में राष्ट्रपति की अध्यादेश जारी करने की शक्ति है।",hint:"अनुच्छेद 123"},
+{q:"राष्ट्रपति पद की शपथ कौन दिलाता है?",opts:["उपराष्ट्रपति","लोकसभा अध्यक्ष","भारत के मुख्य न्यायाधीश","प्रधानमंत्री"],ans:2,exp:"भारत के मुख्य न्यायाधीश (CJI) राष्ट्रपति को शपथ दिलाते हैं।",hint:"भारत के मुख्य न्यायाधीश"},
+{q:"भारत के 'मिसाइल मैन' राष्ट्रपति कौन थे?",opts:["शंकर दयाल शर्मा","के.आर. नारायणन","ए.पी.जे. अब्दुल कलाम","प्रणब मुखर्जी"],ans:2,exp:"डॉ. ए.पी.जे. अब्दुल कलाम (2002-2007) को 'मिसाइल मैन' और 'जनता के राष्ट्रपति' कहा जाता है।",hint:"ए.पी.जे. अब्दुल कलाम"},
+{q:"राष्ट्रपति 'अध्यादेश' कितने समय तक प्रभावी रहता है?",opts:["3 महीने","6 सप्ताह","6 महीने","संसद सत्र तक"],ans:1,exp:"अध्यादेश संसद सत्र शुरू होने के 6 सप्ताह बाद स्वतः समाप्त हो जाता है।",hint:"6 सप्ताह"},
+{q:"'राष्ट्रपति का चुनाव विवाद' कौन सुलझाता है?",opts:["लोकसभा अध्यक्ष","उपराष्ट्रपति","सुप्रीम कोर्ट","चुनाव आयोग"],ans:2,exp:"राष्ट्रपति के चुनाव से संबंधित विवाद का निपटारा सुप्रीम कोर्ट (अनुच्छेद 71) करता है।",hint:"सुप्रीम कोर्ट"},
+{q:"राष्ट्रपति का 'संवैधानिक प्रमुख' क्या अर्थ है?",opts:["सर्वाधिक शक्तिशाली","नाममात्र का प्रमुख","सेना का प्रमुख","न्यायपालिका का प्रमुख"],ans:1,exp:"राष्ट्रपति संवैधानिक प्रमुख हैं — नाममात्र का। वास्तविक शक्ति मंत्रिपरिषद में है।",hint:"नाममात्र का प्रमुख"},
+{q:"'उपराष्ट्रपति' का कार्यकाल कितना होता है?",opts:["4 वर्ष","5 वर्ष","6 वर्ष","आजीवन"],ans:1,exp:"उपराष्ट्रपति का कार्यकाल 5 वर्ष होता है।",hint:"5 वर्ष"},
+{q:"राष्ट्रपति 'तीनों सेनाओं' का सर्वोच्च कमांडर — यह किस अनुच्छेद में है?",opts:["अनुच्छेद 52","अनुच्छेद 53","अनुच्छेद 54","अनुच्छेद 55"],ans:1,exp:"अनुच्छेद 53 में कार्यपालिका शक्ति राष्ट्रपति में निहित है। वे तीनों सेनाओं के सर्वोच्च कमांडर हैं।",hint:"अनुच्छेद 53"},
+{q:"भारत के वर्तमान राष्ट्रपति (2024) कौन हैं?",opts:["राम नाथ कोविंद","द्रौपदी मुर्मू","प्रणब मुखर्जी","प्रतिभा पाटिल"],ans:1,exp:"द्रौपदी मुर्मू 2022 से भारत की राष्ट्रपति हैं। वे पहली आदिवासी महिला राष्ट्रपति हैं।",hint:"द्रौपदी मुर्मू"},
+{q:"राष्ट्रपति का चुनाव किस प्रकार होता है?",opts:["प्रत्यक्ष चुनाव","अप्रत्यक्ष चुनाव","संसद द्वारा","मनोनयन"],ans:1,exp:"राष्ट्रपति का चुनाव निर्वाचक मंडल द्वारा अप्रत्यक्ष रूप से होता है।",hint:"अप्रत्यक्ष चुनाव"},
+{q:"राष्ट्रपति शासन अधिकतम कितने समय तक रह सकता है?",opts:["6 महीने","1 वर्ष","2 वर्ष","3 वर्ष"],ans:3,exp:"राष्ट्रपति शासन अधिकतम 3 वर्ष तक रह सकता है।",hint:"3 वर्ष"},
+{q:"'राज्यपाल की नियुक्ति' कौन करता है?",opts:["राष्ट्रपति","प्रधानमंत्री","मुख्यमंत्री","संसद"],ans:0,exp:"राज्यपाल की नियुक्ति राष्ट्रपति अनुच्छेद 155 के तहत करते हैं।",hint:"राष्ट्रपति"}
+],
+pm_cabinet:[
+{q:"प्रधानमंत्री की नियुक्ति कौन करता है?",opts:["राष्ट्रपति","लोकसभा अध्यक्ष","संसद","उपराष्ट्रपति"],ans:0,exp:"प्रधानमंत्री की नियुक्ति राष्ट्रपति अनुच्छेद 75 के तहत करते हैं।",hint:"राष्ट्रपति"},
+{q:"'मंत्रिपरिषद' किसके प्रति उत्तरदायी होती है?",opts:["राष्ट्रपति","राज्यसभा","लोकसभा","सुप्रीम कोर्ट"],ans:2,exp:"मंत्रिपरिषद लोकसभा के प्रति सामूहिक रूप से उत्तरदायी होती है।",hint:"लोकसभा"},
+{q:"भारत के प्रथम प्रधानमंत्री कौन थे?",opts:["सरदार पटेल","जवाहरलाल नेहरू","राजेंद्र प्रसाद","अंबेडकर"],ans:1,exp:"जवाहरलाल नेहरू भारत के प्रथम प्रधानमंत्री थे (1947-1964)।",hint:"जवाहरलाल नेहरू"},
+{q:"'सामूहिक उत्तरदायित्व' का सिद्धांत किस अनुच्छेद में है?",opts:["अनुच्छेद 74","अनुच्छेद 75","अनुच्छेद 76","अनुच्छेद 77"],ans:1,exp:"अनुच्छेद 75(3) में मंत्रिपरिषद का सामूहिक उत्तरदायित्व का सिद्धांत है।",hint:"अनुच्छेद 75"},
+{q:"'मंत्रिमंडल' और 'मंत्रिपरिषद' में क्या अंतर है?",opts:["कोई अंतर नहीं","मंत्रिमंडल छोटा है","मंत्रिपरिषद छोटी है","दोनों एक हैं"],ans:1,exp:"मंत्रिपरिषद बड़ी होती है। मंत्रिमंडल (Cabinet) केवल कैबिनेट मंत्रियों से बना होता है।",hint:"मंत्रिमंडल छोटा है"},
+{q:"'PM की सलाह पर' राष्ट्रपति कार्य करते हैं — किस अनुच्छेद में?",opts:["अनुच्छेद 72","अनुच्छेद 74","अनुच्छेद 76","अनुच्छेद 78"],ans:1,exp:"अनुच्छेद 74(1) में राष्ट्रपति को मंत्रिपरिषद की सलाह पर कार्य करने का प्रावधान है।",hint:"अनुच्छेद 74"},
+{q:"'नीति आयोग' की स्थापना कब हुई?",opts:["2013","2014","2015","2016"],ans:2,exp:"नीति आयोग की स्थापना 1 जनवरी 2015 को हुई। PM इसके अध्यक्ष हैं।",hint:"2015"},
+{q:"'मंत्रिपरिषद का आकार' किससे सीमित है?",opts:["अनुच्छेद 74","अनुच्छेद 75","91वें संशोधन","42वें संशोधन"],ans:2,exp:"91वें संशोधन (2003) द्वारा मंत्रिपरिषद का आकार लोकसभा की 15% तक सीमित किया गया।",hint:"91वें संशोधन"},
+{q:"'अटल बिहारी वाजपेयी' कितनी बार PM बने?",opts:["1 बार","2 बार","3 बार","4 बार"],ans:2,exp:"अटल बिहारी वाजपेयी 3 बार PM बने: 1996 (13 दिन), 1998-1999, 1999-2004।",hint:"3 बार"},
+{q:"'राष्ट्रीय सुरक्षा परिषद' (NSC) के अध्यक्ष कौन होते हैं?",opts:["राष्ट्रपति","रक्षा मंत्री","प्रधानमंत्री","सेना प्रमुख"],ans:2,exp:"NSC के अध्यक्ष प्रधानमंत्री होते हैं। NSC की स्थापना 1998 में हुई।",hint:"प्रधानमंत्री"},
+{q:"'इंदिरा गांधी' कब प्रथम बार PM बनीं?",opts:["1964","1966","1967","1971"],ans:1,exp:"इंदिरा गांधी 1966 में प्रथम बार PM बनीं। वे भारत की प्रथम महिला PM हैं।",hint:"1966"},
+{q:"'भारत के महान्यायवादी' की नियुक्ति कौन करता है?",opts:["प्रधानमंत्री","लोकसभा अध्यक्ष","राष्ट्रपति","सुप्रीम कोर्ट"],ans:2,exp:"अनुच्छेद 76 के तहत राष्ट्रपति महान्यायवादी (Attorney General) की नियुक्ति करते हैं।",hint:"राष्ट्रपति"},
+{q:"PM की नियुक्ति किस अनुच्छेद में है?",opts:["अनुच्छेद 72","अनुच्छेद 74","अनुच्छेद 75","अनुच्छेद 76"],ans:2,exp:"अनुच्छेद 75(1) में PM की नियुक्ति का प्रावधान है।",hint:"अनुच्छेद 75"},
+{q:"'मनमोहन सिंह' किस पार्टी से PM थे?",opts:["BJP","JD","INC (Congress)","CPI"],ans:2,exp:"मनमोहन सिंह INC (Congress) की UPA सरकार में PM थे (2004-2014)। वे प्रथम सिख PM थे।",hint:"INC (Congress)"},
+{q:"'मंत्रिपरिषद में' कितने प्रकार के मंत्री होते हैं?",opts:["2","3","4","5"],ans:1,exp:"3 प्रकार: कैबिनेट मंत्री, राज्य मंत्री (स्वतंत्र प्रभार), राज्य मंत्री।",hint:"3"}
+],
+judiciary:[
+{q:"सर्वोच्च न्यायालय की स्थापना कब हुई?",opts:["15 अगस्त 1947","26 जनवरी 1950","28 जनवरी 1950","1 फरवरी 1950"],ans:2,exp:"सर्वोच्च न्यायालय की स्थापना 28 जनवरी 1950 को हुई।",hint:"28 जनवरी 1950"},
+{q:"सर्वोच्च न्यायालय के न्यायाधीश की सेवानिवृत्ति आयु क्या है?",opts:["60 वर्ष","62 वर्ष","65 वर्ष","70 वर्ष"],ans:2,exp:"सर्वोच्च न्यायालय के न्यायाधीश 65 वर्ष में सेवानिवृत्त होते हैं।",hint:"65 वर्ष"},
+{q:"'कॉलेजियम सिस्टम' क्या है?",opts:["संसदीय समिति","न्यायाधीशों की नियुक्ति प्रणाली","चुनाव प्रणाली","कैबिनेट प्रणाली"],ans:1,exp:"कॉलेजियम में CJI और 4 वरिष्ठतम SC न्यायाधीश न्यायाधीशों की नियुक्ति की सिफारिश करते हैं।",hint:"न्यायाधीशों की नियुक्ति प्रणाली"},
+{q:"'SC का अभिलेख न्यायालय' होना किस अनुच्छेद में है?",opts:["अनुच्छेद 124","अनुच्छेद 129","अनुच्छेद 131","अनुच्छेद 136"],ans:1,exp:"अनुच्छेद 129 में SC को अभिलेख न्यायालय (Court of Record) घोषित किया गया है।",hint:"अनुच्छेद 129"},
+{q:"'SC की सलाहकारी शक्ति' किस अनुच्छेद में है?",opts:["अनुच्छेद 129","अनुच्छेद 132","अनुच्छेद 143","अनुच्छेद 145"],ans:2,exp:"अनुच्छेद 143 में राष्ट्रपति SC से संवैधानिक प्रश्नों पर राय मांग सकते हैं।",hint:"अनुच्छेद 143"},
+{q:"'SC के निर्णय' सभी न्यायालयों पर बाध्यकारी — किस अनुच्छेद में?",opts:["अनुच्छेद 139","अनुच्छेद 141","अनुच्छेद 143","अनुच्छेद 145"],ans:1,exp:"अनुच्छेद 141 में SC का कानून सभी न्यायालयों पर बाध्यकारी है।",hint:"अनुच्छेद 141"},
+{q:"भारत के प्रथम मुख्य न्यायाधीश कौन थे?",opts:["पतंजलि शास्त्री","हरिलाल जे. कानिया","एस.आर. दास","बी.के. मुखर्जी"],ans:1,exp:"हरिलाल जे. कानिया भारत के प्रथम मुख्य न्यायाधीश थे (1950-1951)।",hint:"हरिलाल जे. कानिया"},
+{q:"'NJAC' को किसने रद्द किया?",opts:["राष्ट्रपति","संसद","सुप्रीम कोर्ट","हाईकोर्ट"],ans:2,exp:"सुप्रीम कोर्ट ने 2015 में NJAC को असंवैधानिक घोषित कर रद्द किया।",hint:"सुप्रीम कोर्ट"},
+{q:"'लोकपाल' की स्थापना किस अधिनियम से हुई?",opts:["2011","2013","2014","2015"],ans:1,exp:"लोकपाल और लोकायुक्त अधिनियम 2013 में पास हुआ।",hint:"2013"},
+{q:"'CAG' किस अनुच्छेद में है?",opts:["अनुच्छेद 148","अनुच्छेद 150","अनुच्छेद 152","अनुच्छेद 154"],ans:0,exp:"CAG (Comptroller and Auditor General) का प्रावधान अनुच्छेद 148 में है।",hint:"अनुच्छेद 148"},
+{q:"'न्यायिक समीक्षा' क्या है?",opts:["कानून बनाना","कानून की संवैधानिकता जांचना","मुकदमे सुनना","न्यायाधीश नियुक्त करना"],ans:1,exp:"न्यायिक समीक्षा में SC संसद के कानूनों और कार्यपालिका के आदेशों की संवैधानिकता जांचता है।",hint:"कानून की संवैधानिकता जांचना"},
+{q:"हाईकोर्ट के न्यायाधीश की सेवानिवृत्ति आयु क्या है?",opts:["60","62","65","68"],ans:1,exp:"उच्च न्यायालय के न्यायाधीश 62 वर्ष में सेवानिवृत्त होते हैं।",hint:"62"},
+{q:"'NHRC' की स्थापना कब हुई?",opts:["1991","1993","1995","1997"],ans:1,exp:"NHRC की स्थापना 12 अक्टूबर 1993 को हुई।",hint:"1993"},
+{q:"'अनुच्छेद 226' और 'अनुच्छेद 32' में क्या अंतर है?",opts:["कोई नहीं","226 HC के लिए, 32 SC के लिए","32 HC के लिए","दोनों SC के लिए"],ans:1,exp:"अनुच्छेद 226 HC रिट जारी करता है, अनुच्छेद 32 SC रिट जारी करता है।",hint:"226 HC के लिए, 32 SC के लिए"},
+{q:"सर्वोच्च न्यायालय में अधिकतम कितने न्यायाधीश हो सकते हैं?",opts:["26","31","34","36"],ans:2,exp:"वर्तमान में SC में CJI सहित अधिकतम 34 न्यायाधीश हो सकते हैं।",hint:"34"}
+],
+state_gov:[
+{q:"राज्यपाल की नियुक्ति किस अनुच्छेद में है?",opts:["अनुच्छेद 153","अनुच्छेद 155","अनुच्छेद 157","अनुच्छेद 159"],ans:1,exp:"अनुच्छेद 155 में राज्यपाल की नियुक्ति का प्रावधान है।",hint:"अनुच्छेद 155"},
+{q:"राज्यपाल बनने के लिए न्यूनतम आयु क्या है?",opts:["25 वर्ष","30 वर्ष","35 वर्ष","40 वर्ष"],ans:2,exp:"राज्यपाल बनने के लिए न्यूनतम आयु 35 वर्ष है।",hint:"35 वर्ष"},
+{q:"मुख्यमंत्री की नियुक्ति कौन करता है?",opts:["राष्ट्रपति","उपराष्ट्रपति","राज्यपाल","PM"],ans:2,exp:"मुख्यमंत्री की नियुक्ति राज्यपाल अनुच्छेद 164 के तहत करते हैं।",hint:"राज्यपाल"},
+{q:"वर्तमान में कितने राज्यों में विधान परिषद है?",opts:["4","5","6","7"],ans:2,exp:"वर्तमान में 6 राज्यों में विधान परिषद है: UP, बिहार, महाराष्ट्र, कर्नाटक, तेलंगाना, आंध्र प्रदेश।",hint:"6"},
+{q:"'पंचायती राज' किस संशोधन से संवैधानिक दर्जा मिला?",opts:["70वें","73वें","74वें","75वें"],ans:1,exp:"73वें संशोधन (1992) से पंचायती राज को संवैधानिक दर्जा मिला।",hint:"73वें संशोधन"},
+{q:"'नगर पालिका' को संवैधानिक दर्जा कब मिला?",opts:["73वें","74वें","75वें","76वें"],ans:1,exp:"74वें संशोधन (1992) से नगर पालिकाओं को संवैधानिक दर्जा मिला।",hint:"74वें संशोधन"},
+{q:"'पंचायती राज' का सबसे पहले कहाँ आरंभ हुआ?",opts:["महाराष्ट्र","राजस्थान","गुजरात","मध्य प्रदेश"],ans:1,exp:"पंचायती राज का शुभारंभ 2 अक्टूबर 1959 को राजस्थान के नागौर में हुआ।",hint:"राजस्थान"},
+{q:"'राज्यपाल की क्षमादान शक्ति' किस अनुच्छेद में है?",opts:["अनुच्छेद 60","अनुच्छेद 161","अनुच्छेद 163","अनुच्छेद 165"],ans:1,exp:"अनुच्छेद 161 में राज्यपाल की क्षमादान शक्ति है।",hint:"अनुच्छेद 161"},
+{q:"'ग्राम पंचायत' का कार्यकाल कितना होता है?",opts:["3 वर्ष","4 वर्ष","5 वर्ष","6 वर्ष"],ans:2,exp:"ग्राम पंचायत का कार्यकाल 5 वर्ष होता है।",hint:"5 वर्ष"},
+{q:"'पंचायत में महिला आरक्षण' कितना है?",opts:["25%","30%","33%","50%"],ans:2,exp:"73वें संशोधन के अनुसार पंचायत में महिलाओं के लिए न्यूनतम 33% आरक्षण है।",hint:"33%"},
+{q:"विधानसभा का कार्यकाल कितना है?",opts:["4 वर्ष","5 वर्ष","6 वर्ष","3 वर्ष"],ans:1,exp:"विधानसभा का कार्यकाल 5 वर्ष है।",hint:"5 वर्ष"},
+{q:"'राज्य का महाधिवक्ता' (Advocate General) किस अनुच्छेद में है?",opts:["अनुच्छेद 163","अनुच्छेद 165","अनुच्छेद 167","अनुच्छेद 170"],ans:1,exp:"अनुच्छेद 165 में राज्य के महाधिवक्ता का प्रावधान है।",hint:"अनुच्छेद 165"},
+{q:"'राज्य मंत्रिपरिषद' किसके प्रति उत्तरदायी होती है?",opts:["राज्यपाल","विधान परिषद","विधानसभा","राष्ट्रपति"],ans:2,exp:"राज्य मंत्रिपरिषद विधानसभा के प्रति सामूहिक रूप से उत्तरदायी होती है।",hint:"विधानसभा"},
+{q:"'जिला परिषद' पंचायती राज का कौन सा स्तर है?",opts:["प्रथम","द्वितीय","तृतीय","चतुर्थ"],ans:2,exp:"जिला परिषद त्रिस्तरीय पंचायती राज का तृतीय (सर्वोच्च) स्तर है।",hint:"तृतीय"},
+{q:"'बलवंत राय मेहता समिति' किससे संबंधित थी?",opts:["शहरी निकाय","पंचायती राज","राज्य वित्त","चुनाव सुधार"],ans:1,exp:"बलवंत राय मेहता समिति (1957) ने त्रिस्तरीय पंचायती राज की सिफारिश की।",hint:"पंचायती राज"}
+],
+elections:[
+{q:"भारत में 'सार्वभौमिक मताधिकार' किस आयु से है?",opts:["16 वर्ष","18 वर्ष","21 वर्ष","25 वर्ष"],ans:1,exp:"भारत में 18 वर्ष की आयु से मतदान का अधिकार है।",hint:"18 वर्ष"},
+{q:"चुनाव आयोग की स्थापना कब हुई?",opts:["15 अगस्त 1947","25 जनवरी 1950","26 जनवरी 1950","1 मार्च 1950"],ans:1,exp:"चुनाव आयोग की स्थापना 25 जनवरी 1950 को हुई।",hint:"25 जनवरी 1950"},
+{q:"'मुख्य चुनाव आयुक्त' की नियुक्ति कौन करता है?",opts:["PM","राष्ट्रपति","संसद","उपराष्ट्रपति"],ans:1,exp:"मुख्य चुनाव आयुक्त की नियुक्ति राष्ट्रपति अनुच्छेद 324 के तहत करते हैं।",hint:"राष्ट्रपति"},
+{q:"भारत में 'NOTA' का उपयोग कब से हुआ?",opts:["2009","2012","2013","2014"],ans:2,exp:"NOTA विकल्प 2013 में SC के आदेश पर उपलब्ध कराया गया।",hint:"2013"},
+{q:"'EVM' का पहली बार उपयोग कब हुआ?",opts:["1982","1984","1989","1999"],ans:0,exp:"EVM का पहली बार उपयोग 1982 में केरल के उपचुनाव में हुआ।",hint:"1982"},
+{q:"'दल-बदल विरोधी कानून' किस संशोधन से आया?",opts:["42वें","44वें","52वें","61वें"],ans:2,exp:"52वें संशोधन (1985) द्वारा 10वीं अनुसूची जोड़कर दल-बदल विरोधी कानून लागू किया गया।",hint:"52वें"},
+{q:"'मतदान की आयु' 21 से 18 किस संशोधन से हुई?",opts:["52वें","58वें","61वें","65वें"],ans:2,exp:"61वें संशोधन (1988) द्वारा मतदान की आयु 18 वर्ष की गई।",hint:"61वें"},
+{q:"भारत का 'प्रथम आम चुनाव' कब हुआ?",opts:["1947-48","1951-52","1954-55","1956-57"],ans:1,exp:"भारत का प्रथम आम चुनाव 1951-52 में हुआ।",hint:"1951-52"},
+{q:"'जन प्रतिनिधित्व अधिनियम' कब बना?",opts:["1948","1950","1951","1952"],ans:2,exp:"जन प्रतिनिधित्व अधिनियम (RPA) 1951 में बना।",hint:"1951"},
+{q:"'राष्ट्रीय दल' का दर्जा किसे मिलता है?",opts:["4 राज्यों में 6% मत","6 राज्यों में 6% मत","4 राज्यों में 4% मत","5 राज्यों में 5% मत"],ans:0,exp:"राष्ट्रीय दल का दर्जा तब मिलता है जब पार्टी कम से कम 4 राज्यों में 6% वोट पाए।",hint:"4 राज्यों में 6% मत"},
+{q:"'VVPAT' का पूरा नाम क्या है?",opts:["Voter Verified Paper Audit Trail","Vote Verification and Paper Trail","Verified Voter Paper Audit Trail","Voter Verification Paper and Trail"],ans:0,exp:"VVPAT = Voter Verified Paper Audit Trail। यह EVM से जुड़ा होता है।",hint:"Voter Verified Paper Audit Trail"},
+{q:"'प्रथम पास्ट द पोस्ट' प्रणाली क्या है?",opts:["सर्वाधिक मत वाला जीतता है","50% से अधिक मत चाहिए","STV प्रणाली","PR प्रणाली"],ans:0,exp:"FPTP में जो उम्मीदवार सर्वाधिक मत पाता है वह जीतता है।",hint:"सर्वाधिक मत वाला जीतता है"},
+{q:"'लोकसभा में SC/ST आरक्षण' किस अनुच्छेद में है?",opts:["अनुच्छेद 330","अनुच्छेद 332","अनुच्छेद 334","अनुच्छेद 338"],ans:0,exp:"अनुच्छेद 330 में लोकसभा में SC/ST के लिए आरक्षण का प्रावधान है।",hint:"अनुच्छेद 330"},
+{q:"'लोकसभा चुनाव' में जमानत राशि कितनी है?",opts:["5000","10000","25000","50000"],ans:2,exp:"लोकसभा चुनाव में सामान्य उम्मीदवार की जमानत राशि 25000 रुपये है।",hint:"25000 रुपये"},
+{q:"'जमानत जब्त' कब होती है?",opts:["चुनाव हारने पर","कुल मतों का 1/6 न मिलने पर","नामांकन रद्द होने पर","दंड मिलने पर"],ans:1,exp:"जमानत तब जब्त होती है जब उम्मीदवार कुल वैध मतों का 1/6 न पाए।",hint:"कुल मतों का 1/6 न मिलने पर"}
+],
+amendment:[
+{q:"संविधान संशोधन किस अनुच्छेद में है?",opts:["अनुच्छेद 356","अनुच्छेद 360","अनुच्छेद 368","अनुच्छेद 370"],ans:2,exp:"अनुच्छेद 368 में संविधान संशोधन की प्रक्रिया है।",hint:"अनुच्छेद 368"},
+{q:"'42वें संशोधन' (1976) को क्या कहते हैं?",opts:["लघु संविधान","संविधान का संविधान","मिनी संविधान","भारी संशोधन"],ans:2,exp:"42वें संशोधन को 'मिनी संविधान' कहते हैं। इसने सर्वाधिक बदलाव किए।",hint:"मिनी संविधान"},
+{q:"'44वें संशोधन' (1978) ने क्या किया?",opts:["मूल कर्तव्य जोड़े","संपत्ति का अधिकार हटाया","आरक्षण बढ़ाया","पंचायती राज जोड़ा"],ans:1,exp:"44वें संशोधन (1978) ने संपत्ति का मूल अधिकार हटाया।",hint:"संपत्ति का अधिकार हटाया"},
+{q:"'52वें संशोधन' (1985) ने क्या किया?",opts:["मतदान आयु घटाई","दल-बदल विरोधी कानून","पंचायती राज","शिक्षा का अधिकार"],ans:1,exp:"52वें संशोधन (1985) ने 10वीं अनुसूची जोड़कर दल-बदल विरोधी कानून लागू किया।",hint:"दल-बदल विरोधी कानून"},
+{q:"'61वें संशोधन' (1988) ने क्या किया?",opts:["आरक्षण बढ़ाया","मतदान आयु 21 से 18 की","SC/ST आरक्षण बढ़ाया","OBC आरक्षण जोड़ा"],ans:1,exp:"61वें संशोधन (1988) ने मतदान की आयु 21 से घटाकर 18 वर्ष की।",hint:"मतदान आयु 21 से 18 की"},
+{q:"'73वें संशोधन' (1992) ने क्या किया?",opts:["नगर पालिका","पंचायती राज","SC/ST आरक्षण","भाषाएं"],ans:1,exp:"73वें संशोधन (1992) ने पंचायती राज को संवैधानिक दर्जा दिया।",hint:"पंचायती राज"},
+{q:"'86वें संशोधन' (2002) ने क्या किया?",opts:["शिक्षा का अधिकार मूल अधिकार बनाया","मतदान आयु घटाई","OBC आरक्षण","RTI लागू किया"],ans:0,exp:"86वें संशोधन (2002) ने 6-14 वर्ष के बच्चों के लिए शिक्षा को मूल अधिकार बनाया।",hint:"शिक्षा का अधिकार मूल अधिकार बनाया"},
+{q:"'91वें संशोधन' (2003) ने क्या किया?",opts:["मंत्रिपरिषद आकार 15% सीमित","दल-बदल कानून बदला","आरक्षण बढ़ाया","RTI लाया"],ans:0,exp:"91वें संशोधन (2003) ने मंत्रिपरिषद का आकार लोकसभा की 15% तक सीमित किया।",hint:"मंत्रिपरिषद आकार 15% सीमित"},
+{q:"'101वें संशोधन' (2016) से क्या हुआ?",opts:["GST लागू हुआ","RTI आया","शिक्षा का अधिकार","पंचायती राज"],ans:0,exp:"101वें संशोधन (2016) से GST लागू करने का संवैधानिक आधार बना।",hint:"GST लागू हुआ"},
+{q:"'103वें संशोधन' (2019) ने क्या किया?",opts:["SC/ST आरक्षण बढ़ाया","EWS 10% आरक्षण जोड़ा","OBC आरक्षण","महिला आरक्षण"],ans:1,exp:"103वें संशोधन (2019) ने EWS के लिए 10% आरक्षण का प्रावधान किया।",hint:"EWS 10% आरक्षण जोड़ा"},
+{q:"'106वें संशोधन' (2023) ने क्या किया?",opts:["OBC आरक्षण","महिला आरक्षण (33%)","GST संशोधन","EWS आरक्षण"],ans:1,exp:"106वें संशोधन (2023) — नारी शक्ति वंदन अधिनियम — ने लोकसभा में महिलाओं को 33% आरक्षण दिया।",hint:"महिला आरक्षण (33%)"},
+{q:"'7वें संशोधन' (1956) ने क्या किया?",opts:["भाषाएं जोड़ीं","राज्य पुनर्गठन","आरक्षण","प्रस्तावना बदली"],ans:1,exp:"7वें संशोधन (1956) ने राज्यों का पुनर्गठन किया।",hint:"राज्य पुनर्गठन"},
+{q:"'प्रथम संशोधन' (1951) किससे संबंधित था?",opts:["मूल अधिकार","भाषा","9वीं अनुसूची","राज्य पुनर्गठन"],ans:2,exp:"प्रथम संशोधन (1951) ने 9वीं अनुसूची जोड़ी।",hint:"9वीं अनुसूची"},
+{q:"संविधान संशोधन के कितने प्रकार हैं?",opts:["2","3","4","5"],ans:1,exp:"3 प्रकार: साधारण बहुमत, विशेष बहुमत, विशेष बहुमत + राज्यों की अनुमति।",hint:"3"},
+{q:"'26वें संशोधन' (1971) ने क्या किया?",opts:["राजाओं के प्रिवी पर्स समाप्त","मतदान आयु घटाई","OBC आरक्षण","भाषाएं जोड़ीं"],ans:0,exp:"26वें संशोधन (1971) ने राजाओं और नवाबों के प्रिवी पर्स और विशेषाधिकार समाप्त किए।",hint:"राजाओं के प्रिवी पर्स समाप्त"}
+]
+};
+</script>
+<script>
+var tNames={
+  all:'Polity — सभी Topics',constitution:'संविधान (Constitution)',
+  fundamental:'मूल अधिकार (Fundamental Rights)',dpsp:'DPSP + मूल कर्तव्य',
+  parliament:'संसद (Parliament)',president:'राष्ट्रपति (President)',
+  pm_cabinet:'PM + मंत्रिमंडल',judiciary:'न्यायपालिका (Judiciary)',
+  state_gov:'राज्य सरकार (State Gov)',elections:'चुनाव (Elections)',
+  amendment:'संशोधन (Amendments)'
+};
+var cQ=null,cI=0,cor=0,wrg=0,skp=0,tInt=null,tLeft=30,tTot=0,cTopic='all',bmarks=[],answered=false,hintUsed=false,allQ=[];
+try{var AC=new(window.AudioContext||window.webkitAudioContext)();}catch(e){var AC=null;}
+function playSound(t){
+  if(!AC)return;
+  try{
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    if(t==='correct'){o.frequency.setValueAtTime(523,AC.currentTime);o.frequency.setValueAtTime(659,AC.currentTime+0.1);o.frequency.setValueAtTime(784,AC.currentTime+0.2);g.gain.setValueAtTime(0.3,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.01,AC.currentTime+0.5);}
+    else if(t==='wrong'){o.frequency.setValueAtTime(300,AC.currentTime);o.frequency.setValueAtTime(200,AC.currentTime+0.15);g.gain.setValueAtTime(0.3,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.01,AC.currentTime+0.4);}
+    else if(t==='tick'){o.frequency.setValueAtTime(800,AC.currentTime);g.gain.setValueAtTime(0.05,AC.currentTime);g.gain.exponentialRampToValueAtTime(0.01,AC.currentTime+0.1);}
+    o.start(AC.currentTime);o.stop(AC.currentTime+0.6);
+  }catch(e){}
+}
+function showToast(msg){
+  var t=document.getElementById('toast');
+  if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(function(){t.classList.remove('show');},2500);
+}
+function sfl(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=a[i];a[i]=a[j];a[j]=tmp;}
+  return a;
+}
+function buildAllQ(){
+  allQ=[];
+  Object.keys(DB).forEach(function(topic){
+    DB[topic].forEach(function(q){
+      allQ.push({q:q.q,opts:q.opts,ans:q.ans,exp:q.exp,hint:q.hint,_topic:topic});
+    });
+  });
+}
+function startQuiz(topic){
+  if(AC && AC.state==='suspended'){AC.resume();}
+  cTopic=topic;
+  document.getElementById('welcome').style.display='none';
+  document.getElementById('quiz-area').style.display='block';
+  document.getElementById('result-screen').style.display='none';
+  document.getElementById('topic-title').textContent=tNames[topic]||topic;
+  cor=0;wrg=0;skp=0;cI=0;
+  if(topic==='all'){buildAllQ();cQ=sfl(allQ);}
+  else{cQ=sfl(DB[topic].slice());}
+  tTot=cQ.length;
+  loadQ();
+  showToast('🏛️ '+( tNames[topic]||topic)+' Quiz शुरू!');
+}
+function loadQ(){
+  clearTimer();
+  if(cI>=tTot){showResult();return;}
+  answered=false;hintUsed=false;
+  var q=cQ[cI];
+  document.getElementById('q-num').textContent='Q '+(cI+1)+' / '+tTot;
+  document.getElementById('q-text').textContent=q.q;
+  document.getElementById('hint-box').style.display='none';
+  document.getElementById('hint-box').textContent='';
+  document.getElementById('explanation').style.display='none';
+  document.getElementById('explanation').textContent='';
+  document.getElementById('next-btn').style.display='none';
+  document.getElementById('skip-btn').style.display='inline-flex';
+  document.getElementById('hint-btn').style.display='inline-flex';
+  document.getElementById('hint-btn').disabled=false;
+  updateProgress();
+  var bkBtn=document.getElementById('bookmark-btn');
+  var already=bmarks.some(function(b){return b.i===cI;});
+  bkBtn.innerHTML=already?'🔖 Saved':'🔖 Save';
+  var cont=document.getElementById('options-container');
+  cont.innerHTML='';
+  var indices=sfl([0,1,2,3]);
+  indices.forEach(function(origIdx){
+    if(origIdx>=q.opts.length)return;
+    var btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.textContent=q.opts[origIdx];
+    btn.setAttribute('data-idx',origIdx);
+    (function(idx,b){
+      b.onclick=function(){selAns(idx,b,cont);};
+    })(origIdx,btn);
+    cont.appendChild(btn);
+  });
+  startTimer();
+}
+function selAns(chosen,btn,cont){
+  if(answered)return;
+  answered=true;
+  clearTimer();
+  var q=cQ[cI];
+  var correct=q.ans;
+  var allBtns=cont.querySelectorAll('.opt-btn');
+  allBtns.forEach(function(b){
+    b.disabled=true;
+    var idx=parseInt(b.getAttribute('data-idx'));
+    if(idx===correct){b.classList.add('correct');}
+    else if(idx===chosen&&chosen!==correct){b.classList.add('wrong');}
+  });
+  if(chosen===correct){cor++;playSound('correct');showToast('✅ सही जवाब!');}
+  else{wrg++;playSound('wrong');showToast('❌ गलत जवाब!');}
+  var exp=document.getElementById('explanation');
+  exp.textContent='💡 '+q.exp;
+  exp.style.display='block';
+  document.getElementById('skip-btn').style.display='none';
+  document.getElementById('hint-btn').style.display='none';
+  document.getElementById('next-btn').style.display='inline-flex';
+  updateProgress();
+}
+function nextQ(){cI++;loadQ();}
+function skipQ(){
+  if(answered)return;
+  answered=true;clearTimer();skp++;
+  var q=cQ[cI];
+  var cont=document.getElementById('options-container');
+  cont.querySelectorAll('.opt-btn').forEach(function(b){
+    b.disabled=true;
+    if(parseInt(b.getAttribute('data-idx'))===q.ans){b.classList.add('correct');}
+  });
+  document.getElementById('explanation').textContent='💡 '+q.exp;
+  document.getElementById('explanation').style.display='block';
+  document.getElementById('skip-btn').style.display='none';
+  document.getElementById('hint-btn').style.display='none';
+  document.getElementById('next-btn').style.display='inline-flex';
+  showToast('⏭️ Skip किया');
+  updateProgress();
+}
+function showHint(){
+  if(answered||hintUsed)return;
+  hintUsed=true;
+  var hb=document.getElementById('hint-box');
+  hb.textContent='🔍 Hint: '+cQ[cI].hint;
+  hb.style.display='block';
+  document.getElementById('hint-btn').disabled=true;
+}
+function bookmarkQ(){
+  var already=bmarks.findIndex(function(b){return b.i===cI;});
+  var bkBtn=document.getElementById('bookmark-btn');
+  if(already>=0){bmarks.splice(already,1);bkBtn.innerHTML='🔖 Save';showToast('🗑️ Bookmark हटाया');}
+  else{bmarks.push({i:cI,q:cQ[cI]});bkBtn.innerHTML='🔖 Saved';showToast('🔖 Bookmark जोड़ा!');}
+  updateBK();
+}
+function updateBK(){
+  var panel=document.getElementById('bk-panel');
+  if(!panel)return;
+  if(bmarks.length===0){panel.innerHTML='<p style="color:#8a7d6a;text-align:center;">कोई bookmark नहीं</p>';return;}
+  var html='';
+  bmarks.forEach(function(b,i){
+    var txt=b.q.q.length>60?b.q.q.substring(0,60)+'...':b.q.q;
+    html+='<div class="bk-item"><span>'+txt+'</span><button onclick="removeBK('+i+')">✕</button></div>';
+  });
+  panel.innerHTML=html;
+}
+function removeBK(i){bmarks.splice(i,1);updateBK();showToast('🗑️ Bookmark हटाया');}
+function clearBK(){bmarks=[];updateBK();showToast('🗑️ सभी Bookmark साफ!');}
+function startTimer(){
+  tLeft=30;updateTimerDisplay();
+  tInt=setInterval(function(){
+    tLeft--;updateTimerDisplay();
+    if(tLeft<=10)playSound('tick');
+    if(tLeft<=0){clearTimer();showToast('⏰ समय समाप्त!');skipQ();}
+  },1000);
+}
+function updateTimerDisplay(){
+  var el=document.getElementById('timer');
+  if(!el)return;
+  el.textContent='⏱ '+tLeft+'s';
+  el.style.color=tLeft<=10?'#e53935':'#C9A84C';
+  el.style.animation=tLeft<=10?'pulse 0.5s infinite':'none';
+}
+function clearTimer(){clearInterval(tInt);tInt=null;}
+function updateProgress(){
+  var pct=tTot>0?Math.round((cI/tTot)*100):0;
+  var bar=document.getElementById('progress-bar');
+  if(bar)bar.style.width=pct+'%';
+  document.getElementById('score-cor').textContent=cor;
+  document.getElementById('score-wrg').textContent=wrg;
+  document.getElementById('score-skp').textContent=skp;
+  var sp=document.getElementById('scroll-progress');
+  if(sp)sp.style.width=pct+'%';
+}
+function quitQ(){
+  if(!confirm('क्या आप Quiz छोड़ना चाहते हैं?'))return;
+  clearTimer();
+  document.getElementById('quiz-area').style.display='none';
+  document.getElementById('welcome').style.display='block';
+}
+function showResult(){
+  clearTimer();
+  document.getElementById('quiz-area').style.display='none';
+  document.getElementById('result-screen').style.display='block';
+  var total=cor+wrg+skp;
+  var pct=total>0?Math.round((cor/total)*100):0;
+  var emoji=pct>=90?'🏆':pct>=75?'🥇':pct>=60?'🥈':pct>=40?'🥉':'📚';
+  document.getElementById('result-emoji').textContent=emoji;
+  document.getElementById('result-pct').textContent=pct+'%';
+  document.getElementById('result-label').textContent=pct>=75?'शानदार!':pct>=50?'अच्छा प्रयास!':'और मेहनत करो!';
+  document.getElementById('res-cor').textContent=cor;
+  document.getElementById('res-wrg').textContent=wrg;
+  document.getElementById('res-skp').textContent=skp;
+  document.getElementById('res-total').textContent=total;
+  document.getElementById('res-topic').textContent=tNames[cTopic]||cTopic;
+}
+function retryQ(){document.getElementById('result-screen').style.display='none';startQuiz(cTopic);}
+function closeR(){document.getElementById('result-screen').style.display='none';document.getElementById('welcome').style.display='block';}
+window.onscroll=function(){
+  var btn=document.getElementById('scroll-top');
+  if(btn)btn.style.display=document.documentElement.scrollTop>200?'flex':'none';
+};
+function scrollTop(){window.scrollTo({top:0,behavior:'smooth'});}
+window.addEventListener('load',function(){
+  setTimeout(function(){showToast('🏛️ Polity Quiz में आपका स्वागत है!');},600);
+  updateBK();
+});
+</script>
+</body>
+</html>
